@@ -1,0 +1,44 @@
+# Lancer :   docker compose up -d --build      → http://localhost:3000
+# Arrêter :  docker compose down               (les données sont conservées)
+#
+# Les réglages viennent du fichier .env (copier .env.example).
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: gocomores
+      MYSQL_USER: gocomores
+      MYSQL_PASSWORD: ${DB_PASSWORD:-gocomores}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_ROOT_PASSWORD:-root}"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+        NEXT_PUBLIC_CONTACT_EMAIL: ${NEXT_PUBLIC_CONTACT_EMAIL:-}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Remplace l'adresse « localhost » du .env par le conteneur de la base
+      DATABASE_URL: mysql://gocomores:${DB_PASSWORD:-gocomores}@db:3306/gocomores
+      UPLOAD_DIR: /app/uploads
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  uploads:

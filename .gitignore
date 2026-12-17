@@ -6,3 +6,6 @@ uploads/*
 !uploads/.gitkeep
 *.tsbuildinfo
 next-env.d.ts
+
+# Sauvegardes Docker (contiennent des données privées)
+sauvegardes/

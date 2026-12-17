@@ -18,6 +18,22 @@ npm run dev                     # http://localhost:3000
 
 Production : `npm run build && npm start` (utiliser `npx prisma migrate deploy` au lieu de `migrate dev`).
 
+### Avec Docker (recommandé)
+
+Rien à installer à part Docker : le site et sa base MySQL tournent chacun dans un conteneur.
+
+```bash
+git clone https://github.com/nadhiroff/gocomores.git && cd gocomores
+cp .env.example .env                       # puis renseigner AUTH_SECRET, DB_PASSWORD…
+docker compose up -d --build               # http://localhost:3000
+docker compose exec app npx prisma db seed # données de départ (première fois)
+docker compose exec app npm run admin:create -- "vous@exemple.com" "mot de passe 12 car. min" "Votre nom"
+```
+
+- Arrêter : `docker compose down` (les données sont gardées dans des volumes Docker).
+- Sauvegarder la base et les photos : `./scripts/sauvegarder.sh` → dossier `sauvegardes/` (non versionné).
+- Restaurer sur un autre PC : `./scripts/restaurer.sh sauvegardes/AAAA-MM-JJ_HHMM`.
+
 ### Variables d'environnement
 
 | Variable | Rôle |
